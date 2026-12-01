@@ -8,5 +8,5 @@ if [[ "${2:-}" == "--reject" ]]; then
   echo "✗ Rechazado. La rama $BR queda para revisión."; exit 0
 fi
 git -C "$ROOT" merge -q --no-ff "$BR" -m "factory($ID): aprobado por $USER"
-git -C "$ROOT" worktree remove "$WT/$ID" && git -C "$ROOT" branch -q -d "$BR"
+cleanup_worktree "$ID"
 rm "$R/PENDING_HUMAN"; log "$ID" merged "human:$USER"; echo "✓ $ID mergeado en main"

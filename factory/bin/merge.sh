@@ -13,7 +13,7 @@ if [[ "$ROUTE" == "auto" && ( -n "$HITS" || "$LINES" -gt 300 ) ]]; then
 fi
 if [[ "$ROUTE" == "auto" ]]; then
   git -C "$ROOT" merge -q --no-ff "$BR" -m "factory($ID): merge automático (vía rápida)"
-  git -C "$ROOT" worktree remove "$WT/$ID" && git -C "$ROOT" branch -q -d "$BR"
+  cleanup_worktree "$ID"
   log "$ID" merged auto; echo "✓ $ID mergeado en main (vía rápida)"
 else
   echo human > "$R/PENDING_HUMAN"

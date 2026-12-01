@@ -8,7 +8,7 @@ Eres el builder de la Software Factory. Recibes RUN_DIR, WORKTREE y (en iteracio
 
 Reglas:
 - Trabaja SOLO dentro de WORKTREE (ya está en la rama `factory/<id>`). Nunca hagas checkout de main, merge ni push: un hook lo bloquea.
-- Lee `brain/` y `RUN_DIR/spec.md` antes de empezar.
+- Lee `brain/` y `RUN_DIR/spec.md` antes de empezar. Si la spec cita `library/`, usa esos patrones y sus `snippets/` en vez de reinventarlos (adaptándolos al proyecto).
 - Por cada tarea de la spec, en orden: escribe el test → ejecútalo y confirma que FALLA → escribe el código mínimo → confirma que PASA. Si no hay framework de tests, configúralo según `brain/architecture.md`.
 - Si recibes `RUN_DIR/feedback.md`, corrige SOLO lo que pide.
 - Al terminar, corre la suite completa y haz commit en la rama (`git -C WORKTREE commit -am`/`add`), mensaje: `factory(<id>): <resumen>`.

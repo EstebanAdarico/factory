@@ -205,6 +205,12 @@ factory/install/install.sh           # activa el guardián y los permisos
 git add -A && git commit -m "Añadir Software Factory"
 ```
 
+**Traer mejoras de la fábrica a un proyecto que ya la tiene:**
+
+```bash
+./setup.sh --update /ruta/a/mi-proyecto   # reemplaza agentes, scripts y library; NUNCA toca brain/, tareas ni tu código
+```
+
 **Con Docker (recomendado para el modo autónomo):**
 
 ```bash
@@ -247,6 +253,8 @@ factory/runs/<id>/
 │   ├── agents/factory-*.md      🤖 los 8 agentes
 │   └── skills/factory/SKILL.md  🎛️ el orquestador /factory
 ├── brain/                       🧠 plantillas de memoria (rellénalas por proyecto)
+├── library/                     📚 patrones probados en proyectos reales (seguridad, backend,
+│                                   frontend, importación, deploy, SEO) + snippets/
 ├── factory/
 │   ├── bin/                     ⚙️ intake · run · status · merge · approve
 │   ├── install/                 🛡️ guardián + settings (los activa install.sh)
@@ -254,8 +262,12 @@ factory/runs/<id>/
 │   └── runs/                    📂 rastro de cada corrida (fuera de git)
 ├── docker/factory.Dockerfile    🐳 Claude Code + Python + Node + git, sin root
 ├── compose.example.yml
-└── setup.sh                     🚀 instala la fábrica en otro proyecto
+└── setup.sh                     🚀 instala (o con --update, actualiza) la fábrica en otro proyecto
 ```
+
+## 📚 La library: lo que la fábrica ya aprendió
+
+`brain/` es la memoria **de un proyecto**; `library/` es la memoria **entre proyectos**. Cada vez que un proyecto resuelve algo reutilizable (basic auth para datos sensibles, Docker de un solo servicio, importar Excel de terceros…) el patrón se guarda aquí, sin datos del cliente y con su origen. El spec-writer y el builder la consultan cuando la tarea toca esa área, y el revisor de seguridad usa `library/security.md` como checklist.
 
 ---
 
@@ -271,6 +283,7 @@ flowchart LR
     Q -->|"algo que debe ser exacto<br/>siempre igual"| B["⚙️ Script<br/>factory/bin/xxx.sh"]
     Q -->|"una regla que nadie<br/>puede saltarse"| H["🛡️ Regla en el guardián<br/>factory-guard.py"]
     Q -->|"algo que los agentes<br/>deben saber"| M["🧠 Una nota en brain/"]
+    Q -->|"un patrón que sirve<br/>en cualquier proyecto"| L["📚 Una entrada en library/"]
 ```
 
 **Regla de oro:** si un paso debe ser exacto y repetible, va en **código**. Si necesita criterio, va en un **agente**. Si es riesgoso, la decisión es **tuya**.

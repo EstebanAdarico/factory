@@ -1,6 +1,6 @@
 # SEO (webs públicas)
 
-> Aún sin proyecto público que lo haya probado: es la base. Al cosechar el primero, marcar lo comprobado con *Origen*.
+> Aún sin proyecto público que lo haya probado: es la base. Con el primero, marcar lo comprobado con *Origen*.
 > Las apps internas detrás de login no lo necesitan: ahí, `<meta name="robots" content="noindex">`.
 
 ## Base de cada página

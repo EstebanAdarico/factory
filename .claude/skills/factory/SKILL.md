@@ -43,3 +43,4 @@ Ejecuta `factory/bin/merge.sh <ID>` y muestra su salida tal cual.
 
 ## Resumen final al usuario
 ID, objetivo de la spec, iteraciones, veredicto de cada revisor, ruta (auto/humana) y motivo, y el siguiente paso si le toca a él.
+Si existe `RUN_DIR/lessons.md`, menciona sus títulos en una línea ("Lecciones para la library: …"): se repasan después y pasan a `library/`.

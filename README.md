@@ -267,7 +267,13 @@ factory/runs/<id>/
 
 ## 📚 La library: lo que la fábrica ya aprendió
 
-`brain/` es la memoria **de un proyecto**; `library/` es la memoria **entre proyectos**. Cada vez que un proyecto resuelve algo reutilizable (basic auth para datos sensibles, Docker de un solo servicio, importar Excel de terceros…) el patrón se guarda aquí, sin datos del cliente y con su origen. El spec-writer y el builder la consultan cuando la tarea toca esa área, y el revisor de seguridad usa `library/security.md` como checklist.
+`brain/` es la memoria **de un proyecto**; `library/` es la memoria **entre proyectos**. Cada vez que un proyecto resuelve algo reutilizable (basic auth para datos sensibles, Docker de un solo servicio, importar Excel de terceros…) el patrón se guarda aquí, sin datos del cliente y con su origen. El spec-writer y el builder la consultan cuando la tarea toca esa área, y el revisor de seguridad usa `library/security.md` como checklist. `library/quality.md` es la definición de "terminado" que el spec-writer copia a cada spec.
+
+**Cómo crece sola:** lo aprendido se anota en el momento, en cada proyecto:
+- al aprobar una tarea, el aprobador deja `factory/runs/<id>/lessons.md` con lo genérico (qué costó otra vuelta, qué encontró un revisor);
+- fuera de `/factory`, el bloque que `setup.sh` añade al `CLAUDE.md` del proyecto le pide a Claude anotarlo en `factory/lessons.md`.
+
+Cada cierto tiempo se repasan esas lecciones, se destilan a `library/` sin datos del cliente y vuelven a todos los proyectos con `setup.sh --update`.
 
 ---
 

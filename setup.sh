@@ -28,6 +28,29 @@ sync() { # sync <ruta relativa>: reemplaza (carpetas con --delete: borra lo que 
   echo "  ↻ $rel"
 }
 
+claude_block() { # inserta o reemplaza el bloque de la fábrica en CLAUDE.md, sin tocar el resto
+  python3 - "$SRC/factory/install/CLAUDE.block.md" "$DST/CLAUDE.md" <<'PY'
+import re, sys
+from pathlib import Path
+block = Path(sys.argv[1]).read_text().strip() + "\n"
+dst = Path(sys.argv[2])
+text = dst.read_text() if dst.exists() else ""
+pat = re.compile(r"<!-- factory:start.*?<!-- factory:end -->\n?", re.S)
+if pat.search(text):
+    new = pat.sub(lambda _: block, text)
+else:
+    new = (text.rstrip() + "\n\n" if text.strip() else "") + block
+if new != text:
+    dst.write_text(new)
+    print("  ↻ CLAUDE.md (bloque de la fábrica)")
+PY
+}
+
+lessons_inbox() { # bandeja de lecciones del proyecto: se crea una vez y es del proyecto
+  [[ -e "$DST/factory/lessons.md" ]] && return
+  mkdir -p "$DST/factory"; cp "$SRC/factory/install/lessons.md" "$DST/factory/lessons.md"; echo "  + factory/lessons.md"
+}
+
 # Núcleo de la fábrica: se puede reemplazar siempre (el proyecto no lo edita)
 CORE=(.claude/skills/factory factory/bin factory/install factory/README.md library docker/factory.Dockerfile)
 
@@ -35,6 +58,7 @@ if [[ "$MODE" == update ]]; then
   echo "🏭 Actualizando la fábrica en $DST"
   for f in "$SRC"/.claude/agents/factory-*.md; do sync ".claude/agents/$(basename "$f")"; done
   for rel in "${CORE[@]}"; do sync "$rel"; done
+  claude_block; lessons_inbox
   if [[ -f "$DST/.claude/hooks/factory-guard.py" ]] && ! cmp -s "$SRC/factory/install/factory-guard.py" "$DST/.claude/hooks/factory-guard.py"; then
     echo "  ⚠ El guardián cambió. Actívalo tú (paso humano):"
     echo "      install -m 755 $DST/factory/install/factory-guard.py $DST/.claude/hooks/factory-guard.py"
@@ -50,6 +74,7 @@ for rel in "${CORE[@]}"; do copy "$rel"; done
 copy factory/runs
 copy factory/tasks
 copy brain
+claude_block; lessons_inbox
 [[ -e "$DST/compose.yml" ]] && echo "  · ya existe compose.yml, no se toca" || { cp "$SRC/compose.yml" "$DST/compose.example.yml"; echo "  + compose.example.yml"; }
 
 GI="$DST/.gitignore"

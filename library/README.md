@@ -4,6 +4,7 @@ Patrones probados en proyectos reales, listos para reutilizar. **Los agentes de 
 
 | Archivo | Cubre |
 |---|---|
+| [quality.md](quality.md) | Definición de "terminado" para cualquier feature |
 | [security.md](security.md) | Autenticación, datos sensibles, subidas, secretos |
 | [backend.md](backend.md) | FastAPI + SQLAlchemy + Alembic, capas, errores, tests |
 | [frontend.md](frontend.md) | React + Vite + Tailwind, contrato de datos, filtros en la URL, impresión |
@@ -15,5 +16,5 @@ Patrones probados en proyectos reales, listos para reutilizar. **Los agentes de 
 ## Reglas
 - **Solo patrones genéricos.** Nada de datos de clientes, nombres, RUC, credenciales ni reglas de negocio de un proyecto concreto.
 - Cada patrón dice **cuándo usarlo** y **de qué proyecto salió** (para ir a ver el original si hace falta).
-- La `library` de un proyecto la sobrescribe `setup.sh --update`: no la edites dentro del proyecto. Lo nuevo se cosecha en el taller (`/cosechar`).
+- La `library` de un proyecto la sobrescribe `setup.sh --update`: no la edites dentro del proyecto. Lo aprendido se anota en `factory/lessons.md` del proyecto (y el aprobador deja `factory/runs/<id>/lessons.md`); de ahí se destilan a la library de la fábrica.
 - Lo que choque con el `brain/` del proyecto: **manda el brain**.

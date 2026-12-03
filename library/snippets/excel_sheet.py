@@ -38,6 +38,7 @@ class HeaderMatch:
     sheet: str
     row: int  # índice 0 de la fila de encabezado en la hoja (fila Excel = row + 1)
     columns: dict[str, int]  # campo → índice de columna
+    headers: tuple[str, ...] = ()  # textos normalizados de la fila de encabezado ("PRECIO $" → moneda, etc.)
 
 
 def _match_row(cells: Sequence[Any], synonyms: Mapping[str, Sequence[str]]) -> dict[str, int]:
@@ -60,9 +61,10 @@ def find_header(raw: Mapping[str, pd.DataFrame] | pd.DataFrame, synonyms: Mappin
     sheets = {"": raw} if isinstance(raw, pd.DataFrame) else raw
     for sheet, df in sheets.items():
         for i in range(min(max_scan, len(df))):
-            cols = _match_row(list(df.iloc[i]), synonyms)
+            cells = list(df.iloc[i])
+            cols = _match_row(cells, synonyms)
             if all(f in cols for f in required):
-                return HeaderMatch(sheet, i, cols)
+                return HeaderMatch(sheet, i, cols, tuple(normalize_header(c) for c in cells))
     expected = "; ".join(f"{f}: {', '.join(synonyms[f])}" for f in required)
     raise ValueError(f"No se encontró la fila de encabezados. Columnas esperadas: {expected}")
 

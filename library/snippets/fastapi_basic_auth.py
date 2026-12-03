@@ -1,11 +1,16 @@
-"""Basic auth para toda la app (web + API) salvo el health check, activada solo si hay usuario y clave en el entorno.
+"""Basic auth para toda la app (web + API) salvo el health check. Falla cerrado.
 
 Origen: proyecto almacen. Úsalo cuando la app maneja datos sensibles y aún no tiene login propio.
-Requisitos: HTTPS delante (Railway/Render/Caddy lo dan); nunca desplegar sin APP_USER y APP_PASSWORD.
+Requisitos: HTTPS delante (Railway/Render/Caddy lo dan).
+
+Falla cerrado: sin APP_USER/APP_PASSWORD la app no arranca, salvo con un modo dev explícito
+(nunca "si no hay clave, queda abierta"):
 
     if settings.app_user and settings.app_password:
         app.add_middleware(BasicAuthMiddleware, user=settings.app_user, password=settings.app_password,
                            realm="Mi App")
+    elif not settings.auth_disabled_dev:  # AUTH_DISABLED_DEV=1 solo en local
+        raise RuntimeError("Faltan APP_USER/APP_PASSWORD: la app no arranca abierta")
 """
 from __future__ import annotations
 

@@ -22,3 +22,12 @@ La URL de la BD llega como `postgres://` o `postgresql://` → normalizar a `pos
 - [ ] Migraciones corren solas al arrancar
 - [ ] Health check responde con la BD real
 - [ ] Carga inicial de datos por endpoint de subida, no copiando archivos al servidor
+
+## Respaldos de Postgres propios (`pg_dump`/`pg_restore`)
+*Cuándo:* la base de producción es la fuente de verdad (datos que no se pueden regenerar). Hazlo **antes** de cualquier migración que toque columnas.
+- Respaldo en formato custom (`pg_dump --format=custom`), nombre con fecha UTC, fuera del repo (`backups/` y `*.dump` en `.gitignore` **y** `.dockerignore`). Escríbelo como `.partial`, compruébalo con `pg_restore --list` y solo entonces publícalo.
+- Nada de descargar la base por HTTP.
+- Restauración: el destino sale de su propia variable (nunca reutiliza `DATABASE_URL`), rechaza hosts remotos sin una bandera explícita y pide escribir el nombre de la base. `--clean --if-exists --no-owner --no-privileges`.
+- **Todo o nada de verdad:** con `pg_restore --dbname` usa `--single-transaction`. Si restauras por tubería (`pg_restore --file=- | psql`), ojo: `psql --single-transaction` hace **COMMIT al recibir EOF**, así que si el padre muere se confirma una restauración a medias. Emite `BEGIN;`/`COMMIT;` dentro del flujo (`pg_restore --single-transaction --file=-`), `psql` con `ON_ERROR_STOP=1` y sin `--single-transaction`, y mata a los hijos ante cualquier `BaseException`. Pruébalo cortando el flujo antes del COMMIT contra una base real.
+- **Versiones:** `pg_dump` ≥ versión mayor del servidor de origen. `pg_restore` 17+ escribe `SET transaction_timeout = 0;`, que un servidor 16 rechaza: usa un cliente de la misma versión que el destino, o filtra solo los `SET` desconocidos del preámbulo (el `BEGIN;` va antes que ellos).
+- *Origen:* almacen T5.

@@ -12,4 +12,4 @@ Reglas:
 - Por cada tarea de la spec, en orden: escribe el test → ejecútalo y confirma que FALLA → escribe el código mínimo → confirma que PASA. Si no hay framework de tests, configúralo según `brain/architecture.md`.
 - Si recibes `RUN_DIR/feedback.md`, corrige SOLO lo que pide.
 - Al terminar, corre la suite completa y haz commit en la rama (`git -C WORKTREE commit -am`/`add`), mensaje: `factory(<id>): <resumen>`.
-- Escribe `RUN_DIR/build.md`: tareas hechas, comandos de test ejecutados con su resultado real, archivos tocados. Si algo falló o quedó pendiente, dilo claramente.
+- Escribe `RUN_DIR/build.md`: tareas hechas, comandos de test ejecutados con su resultado real, archivos tocados. Empieza con una línea `Tests: <comando exacto>` (intérprete con ruta incluida, p. ej. `.venv/bin/python -m pytest -q`) que los revisores puedan copiar tal cual. Si algo falló o quedó pendiente, dilo claramente.

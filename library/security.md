@@ -47,3 +47,9 @@
 - Archivos con datos personales: `os.open(O_CREAT|O_EXCL|O_NOFOLLOW, 0o600)` + `fchmod`; si la carpeta ya existía, `lstat` y rechazar symlink, ajena o escribible por otros. Publicar con `os.link` (no `os.replace`, que pisa un destino aparecido en una carrera) y traducir el `OSError` de sistemas sin enlaces duros.
 - Rutas de archivo después de `--` en la llamada a la herramienta (un archivo `--file=x` no debe leerse como opción).
 - *Origen:* almacen T5.
+
+## Imágenes protegidas / anti-hotlinking (Express + helmet)
+*Cuándo:* fotos que el cliente no quiere que se reutilicen fuera de su web. *Origen:* DinoDentis.
+- helmet ya envía `Cross-Origin-Resource-Policy: same-origin` en todo: no lo pises con `same-site` (lo aflojas).
+- Para navegadores que ignoran CORP, rechaza `Sec-Fetch-Site: cross-site`. Con `Referrer-Policy: no-referrer` (default de helmet) el Referer casi nunca llega: la señal útil es `Sec-Fetch-Site`.
+- Marca de agua estampada al subir (no en CSS), capa transparente encima de la imagen y ocultarlas al imprimir: dificulta, no impide. Dilo así al cliente.

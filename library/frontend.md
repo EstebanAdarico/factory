@@ -27,3 +27,6 @@ Proxy de `/api` configurable con `API_TARGET` + `API_AUTH` en `frontend/.env.loc
 ## Accesibilidad
 - Combobox con roles ARIA (`combobox`, `listbox`, `option`, `aria-activedescendant`) y teclado.
 - Un color reservado para un significado (ej. naranja = lo que sale) y usado solo para eso.
+
+## Fotos recortadas con transparencia
+- `filter: drop-shadow(...)` + `mask-image` sobre un PNG/WebP con alfa: Chromium pinta un recuadro claro del tamaño de la imagen. Quita el `filter` y conserva la máscara; la sombra, en un elemento aparte. Revísalo con captura real, no solo con tests. *Origen:* DinoDentis.

@@ -11,6 +11,7 @@
 | | Notas |
 |---|---|
 | **Railway** | `railway.json` (`snippets/`) con build por Dockerfile y health check. Postgres por referencia `DATABASE_URL=${{Postgres.DATABASE_URL}}`. El trial vence: confirmar plan antes de prometer fecha. |
+| **Railway (plan Hobby)** | Bloquea el SMTP saliente: correo por API HTTP (Resend). Sin Backups automáticos en Hobby: `pg_dump` desde la Console antes de cambios que toquen datos. *Origen:* DinoDentis. |
 | **Render** | Equivalente con `render.yaml` (Blueprint con servicio Docker + Render Postgres). |
 | **VPS** | Mismo Dockerfile + Caddy/Nginx con HTTPS delante. |
 
@@ -31,3 +32,12 @@ La URL de la BD llega como `postgres://` o `postgresql://` → normalizar a `pos
 - **Todo o nada de verdad:** con `pg_restore --dbname` usa `--single-transaction`. Si restauras por tubería (`pg_restore --file=- | psql`), ojo: `psql --single-transaction` hace **COMMIT al recibir EOF**, así que si el padre muere se confirma una restauración a medias. Emite `BEGIN;`/`COMMIT;` dentro del flujo (`pg_restore --single-transaction --file=-`), `psql` con `ON_ERROR_STOP=1` y sin `--single-transaction`, y mata a los hijos ante cualquier `BaseException`. Pruébalo cortando el flujo antes del COMMIT contra una base real.
 - **Versiones:** `pg_dump` ≥ versión mayor del servidor de origen. `pg_restore` 17+ escribe `SET transaction_timeout = 0;`, que un servidor 16 rechaza: usa un cliente de la misma versión que el destino, o filtra solo los `SET` desconocidos del preámbulo (el `BEGIN;` va antes que ellos).
 - *Origen:* almacen T5.
+
+## Contenedores Node en Alpine
+- **sharp + texto (marca de agua con SVG `<text>`):** Alpine no trae fuentes; en local funciona y en producción sale vacío o con cuadros. `apk add font-dejavu`, `font-family` con DejaVu primero, y compruébalo generando una imagen **dentro** del contenedor. *Origen:* DinoDentis.
+
+## DNS en Cloudflare con servicios externos
+*Origen:* DinoDentis.
+- Registros de verificación de terceros (Resend, Railway, Search Console) en **nube gris (DNS only)**: un CNAME proxied oculta su MX/TXT y no verifica.
+- **Resend** con "Auto configure" (autorización de un solo uso) crea `send` y `rsend` como **CNAME** a `*.forge.rmta.net` + TXT `resend._domainkey`; el MX y el SPF de `send` llegan por el CNAME. Comprobar: `dig send.<dominio> MX` y `TXT` → MX de feedback y `v=spf1 ...`. API key con permiso **solo de envío** y limitada al dominio; borra la de "Onboarding".
+- Comprobar contra el servidor autoritativo (`dig ... @<ns>.ns.cloudflare.com`) evita la caché negativa del resolvedor.

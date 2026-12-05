@@ -205,10 +205,18 @@ factory/install/install.sh           # activa el guardián y los permisos
 git add -A && git commit -m "Añadir Software Factory"
 ```
 
+**Solo en tu equipo (la fábrica no entra en el repo del proyecto):**
+
+```bash
+./setup.sh --local /ruta/a/mi-proyecto    # igual que arriba, pero todo va a .git/info/exclude (no se sube)
+```
+
+Útil en repos de clientes o compartidos. No hay nada que commitear; `intake.sh` enlaza `brain/` y `library/` dentro de cada worktree porque no están en git. Si el proyecto ya tiene su propio `CLAUDE.md` en git, no se le añade el bloque de la fábrica (te dice de dónde pegarlo a mano).
+
 **Traer mejoras de la fábrica a un proyecto que ya la tiene:**
 
 ```bash
-./setup.sh --update /ruta/a/mi-proyecto   # reemplaza agentes, scripts y library; NUNCA toca brain/, tareas ni tu código
+./setup.sh --update /ruta/a/mi-proyecto   # reemplaza agentes, scripts y library; NUNCA toca brain/, tareas ni tu código (vale también para --local)
 ```
 
 **Con Docker (recomendado para el modo autónomo):**
@@ -262,7 +270,7 @@ factory/runs/<id>/
 │   └── runs/                    📂 rastro de cada corrida (fuera de git)
 ├── docker/factory.Dockerfile    🐳 Claude Code + Python + Node + git, sin root
 ├── compose.example.yml
-└── setup.sh                     🚀 instala (o con --update, actualiza) la fábrica en otro proyecto
+└── setup.sh                     🚀 instala (--local: solo en tu equipo; --update: actualiza) la fábrica en otro proyecto
 ```
 
 ## 📚 La library: lo que la fábrica ya aprendió

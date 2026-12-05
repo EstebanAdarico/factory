@@ -13,5 +13,12 @@ ID="$(date +%Y%m%d-%H%M%S)-$(head -c3 /dev/urandom | od -An -tx1 | tr -d ' \n')"
 mkdir -p "$RUNS/$ID/reviews"
 printf '# Entrada (%s)\n\n%s\n' "$SRC" "$INPUT" > "$RUNS/$ID/input.md"
 git -C "$ROOT" worktree add -q -b "factory/$ID" "$WT/$ID" main
+# Instalación solo local (setup.sh --local): brain/ y library/ no están en git, así que el worktree
+# nace sin ellos. Se enlazan al repo principal solo si faltan Y git los ignora (nunca se commitean).
+for d in brain library; do
+  [[ -e "$WT/$ID/$d" || ! -e "$ROOT/$d" ]] && continue
+  if git -C "$WT/$ID" check-ignore -q "$d"; then ln -s "$ROOT/$d" "$WT/$ID/$d"
+  else echo "⚠ $d/ no está en git ni ignorado: el worktree no lo tendrá (commitéalo o usa setup.sh --local)" >&2; fi
+done
 log "$ID" intake "$SRC"
 echo "$ID"
